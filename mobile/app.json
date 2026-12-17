@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "PME360",
+    "slug": "pme360",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sitiamecapital.pme360"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#05157C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.sitiamecapital.pme360",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#05157C"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "PME360 utilise l'appareil photo pour scanner vos factures et reçus.",
+          "photosPermission": "PME360 accède à vos photos pour importer des factures et reçus."
+        }
+      ]
+    ],
+    "scheme": "pme360",
+    "extra": {
+      "apiUrl": "https://pme360.sitiame-capital.com"
+    }
+  }
+}
