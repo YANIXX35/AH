@@ -8,6 +8,8 @@ use App\Http\Middleware\EnsureAccountNotSuspended;
 use App\Http\Middleware\EnsureCommercial;
 use App\Http\Middleware\EnsureCommercialSupervisor;
 use App\Http\Middleware\EnsureFinancialAnalyst;
+use App\Http\Middleware\EnsureMobileAppAccount;
+use App\Http\Middleware\EnsureMobilePremiumAccounting;
 use App\Http\Middleware\EnsureModulePermission;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsurePremiumAccountingAccess;
@@ -22,6 +24,7 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -43,6 +46,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'commercial' => EnsureCommercial::class,
             'commercial.supervisor' => EnsureCommercialSupervisor::class,
             'financial.analyst' => EnsureFinancialAnalyst::class,
+            'mobile.account' => EnsureMobileAppAccount::class,
+            'mobile.premium.accounting' => EnsureMobilePremiumAccounting::class,
         ]);
         $middleware->appendToGroup('web', SetAppLocale::class);
         $middleware->appendToGroup('web', EnsureAccountNotSuspended::class);
@@ -61,5 +66,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // L'API mobile répond toujours en JSON, même sans en-tête Accept.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson()
+        );
     })->create();

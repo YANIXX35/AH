@@ -2601,9 +2601,60 @@ class AccountingController extends Controller
             }
         }
 
+        $import = $this->importUploadedDocuments($uploadedFiles);
+        $createdDocuments = $import['documents'];
+        $createdCount = count($createdDocuments);
+        $duplicateCount = $import['duplicates'];
+        $failedCount = $import['failed'];
+        $autoValidatedCount = $import['auto_validated'];
+        $pendingReviewCount = $import['pending_review'];
+
+        $messageParts = ["{$createdCount} document(s) importé(s)"];
+        if ($duplicateCount > 0) {
+            $messageParts[] = "{$duplicateCount} doublon(s) ignoré(s)";
+        }
+        if ($failedCount > 0) {
+            $messageParts[] = "{$failedCount} en échec OCR (relance possible)";
+        }
+        if ($autoValidatedCount > 0) {
+            $messageParts[] = "{$autoValidatedCount} validé(s) automatiquement";
+        }
+        if ($pendingReviewCount > 0) {
+            $messageParts[] = "{$pendingReviewCount} en revue manuelle";
+        }
+
+        $needsReviewDocuments = collect($createdDocuments)
+            ->filter(fn ($doc) => in_array($doc->status, ['pending_validation', 'ocr_failed'], true))
+            ->values();
+
+        if ($needsReviewDocuments->isEmpty()) {
+            return redirect()->route('accounting.documents')->with('status', implode(' · ', $messageParts).'.');
+        }
+
+        if (count($uploadedFiles) === 1 && $needsReviewDocuments->count() === 1) {
+            return redirect()
+                ->route('accounting.documents.validate', $needsReviewDocuments->first())
+                ->with('status', "Certaines informations n'ont pas pu être lues automatiquement — merci de les compléter.");
+        }
+
+        return redirect()
+            ->route('accounting.documents', ['status' => 'needs_review'])
+            ->with('status', implode(' · ', $messageParts).'.');
+    }
+
+    /**
+     * Importe des fichiers déjà validés : dédoublonnage par empreinte, stockage,
+     * OCR, création des AccountingDocument et validation automatique quand l'OCR
+     * le permet. Partagé par l'écran web (uploadDocuments) et l'API mobile
+     * (Api\Mobile\DocumentController) pour garder un seul circuit d'import.
+     *
+     * @param  list<UploadedFile>  $uploadedFiles
+     * @return array{documents: list<AccountingDocument>, duplicates: int, failed: int, auto_validated: int, pending_review: int}
+     */
+    public function importUploadedDocuments(array $uploadedFiles): array
+    {
         $ocrService = new OcrService;
         $ocrPipeline = new OcrPipelineService;
-        $createdCount = 0;
         $duplicateCount = 0;
         $failedCount = 0;
         $autoValidatedCount = 0;
@@ -2673,40 +2724,15 @@ class AccountingController extends Controller
             }
 
             $createdDocuments[] = $document;
-            $createdCount++;
         }
 
-        $messageParts = ["{$createdCount} document(s) importé(s)"];
-        if ($duplicateCount > 0) {
-            $messageParts[] = "{$duplicateCount} doublon(s) ignoré(s)";
-        }
-        if ($failedCount > 0) {
-            $messageParts[] = "{$failedCount} en échec OCR (relance possible)";
-        }
-        if ($autoValidatedCount > 0) {
-            $messageParts[] = "{$autoValidatedCount} validé(s) automatiquement";
-        }
-        if ($pendingReviewCount > 0) {
-            $messageParts[] = "{$pendingReviewCount} en revue manuelle";
-        }
-
-        $needsReviewDocuments = collect($createdDocuments)
-            ->filter(fn ($doc) => in_array($doc->status, ['pending_validation', 'ocr_failed'], true))
-            ->values();
-
-        if ($needsReviewDocuments->isEmpty()) {
-            return redirect()->route('accounting.documents')->with('status', implode(' · ', $messageParts).'.');
-        }
-
-        if (count($uploadedFiles) === 1 && $needsReviewDocuments->count() === 1) {
-            return redirect()
-                ->route('accounting.documents.validate', $needsReviewDocuments->first())
-                ->with('status', "Certaines informations n'ont pas pu être lues automatiquement — merci de les compléter.");
-        }
-
-        return redirect()
-            ->route('accounting.documents', ['status' => 'needs_review'])
-            ->with('status', implode(' · ', $messageParts).'.');
+        return [
+            'documents' => $createdDocuments,
+            'duplicates' => $duplicateCount,
+            'failed' => $failedCount,
+            'auto_validated' => $autoValidatedCount,
+            'pending_review' => $pendingReviewCount,
+        ];
     }
 
     /**

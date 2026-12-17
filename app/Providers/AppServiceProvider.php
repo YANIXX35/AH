@@ -97,6 +97,9 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(30)->by($userId.'|'.$request->ip());
         });
+        RateLimiter::for('mobile-api', function (Request $request) {
+            return Limit::perMinute(120)->by('mobile|'.($request->user()?->id ?: $request->ip()));
+        });
         RateLimiter::for('stripe-webhook', function (Request $request) {
             return Limit::perMinute(120)->by('stripe|'.$request->ip());
         });
