@@ -1,6 +1,9 @@
 export const colors = {
-  primary: '#05157C',
-  primaryLight: '#E8EBFA',
+  // Couleurs du site PME360 : bleu nuit (menu) et orange (boutons).
+  primary: '#0F2747',
+  primaryLight: '#E6ECF5',
+  accent: '#EA580C',
+  accentText: '#C2410C',
   background: '#F5F6FA',
   card: '#FFFFFF',
   text: '#0F172A',

@@ -64,7 +64,7 @@ export function Button({
   variant?: 'primary' | 'secondary' | 'danger';
 }) {
   const isPrimary = variant === 'primary';
-  const background = isPrimary ? colors.primary : variant === 'danger' ? colors.dangerLight : colors.primaryLight;
+  const background = isPrimary ? colors.accent : variant === 'danger' ? colors.dangerLight : colors.primaryLight;
   const foreground = isPrimary ? '#FFFFFF' : variant === 'danger' ? colors.danger : colors.primary;
   return (
     <Pressable

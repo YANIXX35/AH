@@ -37,7 +37,7 @@ export default function LoginScreen() {
     setError(null);
     setLoading(true);
     try {
-      await signIn(email, password);
+      await signIn(email.trim().toLowerCase(), password);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Connexion impossible.');
     } finally {
@@ -99,7 +99,7 @@ const local = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: 'center', padding: spacing.xl, gap: spacing.xl },
   brand: { alignItems: 'center', gap: spacing.sm },
   logo: { fontSize: 40, fontWeight: '800', color: '#FFFFFF', letterSpacing: 1 },
-  tagline: { color: '#C7CDF2', textAlign: 'center', fontSize: 15 },
+  tagline: { color: '#CBD6E8', textAlign: 'center', fontSize: 15 },
   form: { backgroundColor: '#FFFFFF', borderRadius: 18, padding: spacing.xl, gap: spacing.sm },
   label: { fontSize: 14, fontWeight: '600', color: colors.text, marginTop: spacing.sm },
   input: {
@@ -113,5 +113,5 @@ const local = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   error: { color: colors.danger, marginBottom: spacing.sm },
-  link: { color: colors.primary, textAlign: 'center', marginTop: spacing.md, fontWeight: '600' },
+  link: { color: colors.accentText, textAlign: 'center', marginTop: spacing.md, fontWeight: '600' },
 });
